@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Creature Playground</title>
+    
+    <!-- 
+    ============================================================
+    | STYLESHEET (CSS)                                         |
+    | All styles are embedded here for a single-file solution. |
+    ============================================================
+    -->
+    <style>
+        /* 
+         * FONT IMPORT
+         * We are using the 'Fredoka One' font from Google Fonts for a playful, kid-friendly look.
+         */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+        /* 
+         * KEYFRAME ANIMATIONS
+         * These are the building blocks for the dynamic effects in the app.
+         */
+
+        /* A simple fade-in and scale-up effect for new creature parts */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* A fun "jiggle" or "dance" animation for the final creature */
+        @keyframes creatureDance {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            10% { transform: rotate(-5deg) translate(-5px, 0); }
+            20% { transform: rotate(5deg) translate(5px, 0); }
+            30% { transform: rotate(-5deg) translate(-5px, 0); }
+            40% { transform: rotate(5deg) translate(5px, 0); }
+            50% { transform: rotate(0deg) scale(1.1); }
+            60% { transform: rotate(-3deg); }
+            70% { transform: rotate(3deg); }
+            80% { transform: rotate(-3deg); }
+            90% { transform: rotate(0deg) scale(1); }
+        }
+
+        /* A subtle pulse animation for the main call-to-action button */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+            }
+        }
+
+        /* 
+         * GENERAL STYLES & RESETS
+         * Basic setup for the entire page.
+         */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            /* Smooth scrolling behavior */
+            scroll-behavior: smooth;
+        }
+
+        body {
+            /* Using a fun, vibrant gradient background */
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            font-family: 'Fredoka One', cursive;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden; /* Prevents horizontal scrollbars */
+            text-align: center;
+        }
+
+        /* 
+         * MAIN APP CONTAINER
+         * This wraps the entire application.
+         */
+        #app-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 5px solid white;
+            transition: transform 0.3s ease;
+        }
+        
+        #app-container:hover {
+            transform: translateY(-5px); /* Subtle lift effect on hover */
+        }
+
+        /* 
+         * HEADER SECTION
+         * Contains the title and instructions.
+         */
+        .header-section {
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #d6336c; /* A strong pink color for the title */
+            text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        p.instructions {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* 
+         * CREATURE DISPLAY STAGE
+         * This is where the creature is assembled and displayed.
+         */
+        #creature-stage {
+            position: relative;
+            width: 250px;
+            height: 350px; /* Fixed height to prevent layout shifts */
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 10px;
+            border: 3px dashed #fcc419;
+        }
+        
+        /* This class is added via JS to trigger the dance animation */
+        .dancing {
+            animation: creatureDance 1.5s ease-in-out infinite;
+        }
+
+        /* 
+         * CREATURE PART CONTAINERS
+         * Each container holds a piece of the creature (head, body, legs).
+         */
+        .creature-part-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #head-container {
+            height: 120px;
+            z-index: 3;
+        }
+
+        #body-container {
+            height: 130px;
+            z-index: 2;
+            margin-top: -15px; /* Overlap the parts slightly for a better look */
+        }
+
+        #legs-container {
+            height: 100px;
+            z-index: 1;
+            margin-top: -10px; /* Overlap the parts slightly */
+        }
+        
+        /* The SVG elements for the creature parts */
+        .creature-part-container svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            /* Apply the fadeIn animation when a new part is loaded */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+
+        /* 
+         * CONTROLS SECTION
+         * This section holds all the interactive buttons.
+         */
+        #controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two columns for buttons */
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        /* General button styles */
+        .control-button {
+            padding: 15px 20px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Specific colors for each button */
+        #next-head-btn { background-color: #4dabf7; /* Blue */ }
+        #next-body-btn { background-color: #69db7c; /* Green */ }
+        #next-legs-btn { background-color: #fcc419; /* Yellow */ }
+        
+        #animate-btn {
+            grid-column: 1 / -1; /* Make this button span both columns */
+            background-color: #f76707; /* Orange */
+            font-size: 1.2rem;
+            padding: 20px;
+            /* Apply the pulse animation to draw attention */
+            animation: pulse 2s infinite;
+        }
+
+        /* 
+         * FOOTER
+         * A simple footer for branding or credits.
+         */
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 
+         * RESPONSIVE DESIGN
+         * Media queries to adjust the layout for smaller screens (mobiles).
+         */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            #app-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            p.instructions {
+                font-size: 1rem;
+            }
+
+            #creature-stage {
+                width: 200px;
+                height: 300px;
+            }
+
+            #controls {
+                grid-template-columns: 1fr; /* Stack buttons vertically on small screens */
+                gap: 10px;
+            }
+            
+            #animate-btn {
+                grid-column: auto; /* Reset column span for stacked layout */
+            }
+
+            .control-button {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+            
+            #animate-btn {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 
+    ============================================================
+    | HTML STRUCTURE                                           |
+    | The visible content of the application.                  |
+    ============================================================
+    -->
+    <div id="app-container">
+        
+        <!-- Header Section -->
+        <header class="header-section">
+            <h1>Magical Creature Playground</h1>
+            <p class="instructions">
+                Click the buttons to create your own unique and magical creature!
+            </p>
+        </header>
+
+        <!-- Creature Display Area -->
+        <main>
+            <div id="creature-stage">
+                <div id="head-container" class="creature-part-container"></div>
+                <div id="body-container" class="creature-part-container"></div>
+                <div id="legs-container" class="creature-part-container"></div>
+            </div>
+        </main>
+        
+        <!-- Controls Section -->
+        <div id="controls">
+            <button id="next-head-btn" class="control-button">Next Head</button>
+            <button id="next-body-btn" class="control-button">Next Body</button>
+            <button id="next-legs-btn" class="control-button">Next Legs</button>
+            <button id="animate-btn" class="control-button">Make it Dance!</button>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 Fun App Creations. created by Code Library</p>
+        </footer>
+
+    </div>
+
+    <!-- 
+    ============================================================
+    | JAVASCRIPT LOGIC                                         |
+    | All interactivity is handled here.                       |
+    ============================================================
+    -->
+    <script>
+        // Use strict mode for better error handling and performance
+        "use strict";
+
+        /**
+         * -----------------------------------------------------------------
+         * DATA: CREATURE PARTS
+         * -----------------------------------------------------------------
+         * All creature parts are defined here as SVG strings.
+         * Using SVG makes them scalable and crisp on all displays.
+         * It also keeps everything within this single HTML file.
+         * Each array holds multiple options for a creature part.
+         */
+
+        // Array of SVG strings for different heads
+        const heads = [
+            // Head 1: Happy Circle
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="#8ce99a" stroke="#2b8a3e" stroke-width="4"/>
+                <circle cx="35" cy="40" r="5" fill="black"/>
+                <circle cx="65" cy="40" r="5" fill="black"/>
+                <path d="M 30 65 Q 50 85 70 65" stroke="black" stroke-width="3" fill="none"/>
+            </svg>`,
+            // Head 2: Surprised Square
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="5" width="90" height="90" rx="15" fill="#74c0fc" stroke="#1c7ed6" stroke-width="4"/>
+                <circle cx="35" cy="40" r="8" fill="white" stroke="black" stroke-width="2"/>
+                <circle cx="65" cy="40" r="8" fill="white" stroke="black" stroke-width="2"/>
+                <circle cx="35" cy="40" r="3" fill="black"/>
+                <circle cx="65" cy="40" r="3" fill="black"/>
+                <ellipse cx="50" cy="75" rx="15" ry="10" fill="black"/>
+            </svg>`,
+            // Head 3: Alien Triangle
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="50,5 95,95 5,95" fill="#e599f7" stroke="#ae3ec9" stroke-width="4"/>
+                <circle cx="50" cy="50" r="10" fill="white" stroke="black" stroke-width="2"/>
+                <circle cx="50" cy="50" r="5" fill="black"/>
+                <line x1="40" y1="75" x2="60" y2="75" stroke="black" stroke-width="3"/>
+            </svg>`,
+             // Head 4: Goofy Star
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 5 L61 40 L98 40 L68 62 L79 96 L50 75 L21 96 L32 62 L2 40 L39 40 Z" fill="#ffd43b" stroke="#f08c00" stroke-width="4"/>
+                <circle cx="40" cy="50" r="4" fill="black"/>
+                <path d="M 55 45 A 10 10, 0, 0, 0, 65 55" stroke="black" stroke-width="3" fill="none"/>
+                <path d="M 30 70 Q 50 60 70 70" stroke="black" stroke-width="3" fill="none"/>
+            </svg>`
+        ];
+
+        // Array of SVG strings for different bodies
+        const bodies = [
+            // Body 1: Round Belly
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="50" cy="50" rx="40" ry="48" fill="#ffc078" stroke="#e8590c" stroke-width="4"/>
+                <circle cx="50" cy="50" r="10" fill="#f78b50"/>
+            </svg>`,
+            // Body 2: Tall Rectangle
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="15" y="5" width="70" height="90" rx="20" fill="#66d9e8" stroke="#0c8599" stroke-width="4"/>
+                <line x1="25" y1="20" x2="75" y2="20" stroke="#15aabf" stroke-width="3"/>
+                <line x1="25" y1="40" x2="75" y2="40" stroke="#15aabf" stroke-width="3"/>
+                <line x1="25" y1="60" x2="75" y2="60" stroke="#15aabf" stroke-width="3"/>
+                <line x1="25" y1="80" x2="75" y2="80" stroke="#15aabf" stroke-width="3"/>
+            </svg>`,
+            // Body 3: Spiky Shape
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 95 C 20 50, 80 50, 80 95 L 50 5 Z" fill="#da77f2" stroke="#862e9c" stroke-width="4"/>
+            </svg>`,
+             // Body 4: Fluffy Cloud
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 70 C0 70, 0 40, 30 40 C30 20, 60 20, 70 40 C100 40, 100 70, 80 70 Z" fill="#ced4da" stroke="#5f676e" stroke-width="4"/>
+            </svg>`
+        ];
+
+        // Array of SVG strings for different legs
+        const legs = [
+            // Legs 1: Two Simple Feet
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="0" width="15" height="50" rx="7" fill="#f06595" stroke="#a61e4d" stroke-width="4"/>
+                <rect x="65" y="0" width="15" height="50" rx="7" fill="#f06595" stroke="#a61e4d" stroke-width="4"/>
+            </svg>`,
+            // Legs 2: Single Wavy Base
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 5 20 Q 25 0, 50 20 T 95 20 L 95 50 Q 50 70, 5 50 Z" fill="#96f2d7" stroke="#087f5b" stroke-width="4"/>
+            </svg>`,
+            // Legs 3: Four Little Stubs
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="0" width="15" height="30" rx="7" fill="#845ef7" stroke="#421a9c" stroke-width="4"/>
+                <rect x="30" y="0" width="15" height="40" rx="7" fill="#845ef7" stroke="#421a9c" stroke-width="4"/>
+                <rect x="55" y="0" width="15" height="40" rx="7" fill="#845ef7" stroke="#421a9c" stroke-width="4"/>
+                <rect x="80" y="0" width="15" height="30" rx="7" fill="#845ef7" stroke="#421a9c" stroke-width="4"/>
+            </svg>`,
+             // Legs 4: Wheels
+            `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="30" cy="40" r="25" fill="#555" stroke="black" stroke-width="4"/>
+                <circle cx="30" cy="40" r="10" fill="#ccc"/>
+                <circle cx="70" cy="40" r="25" fill="#555" stroke="black" stroke-width="4"/>
+                <circle cx="70" cy="40" r="10" fill="#ccc"/>
+            </svg>`
+        ];
+
+
+        /**
+         * -----------------------------------------------------------------
+         * DOM ELEMENT SELECTION
+         * -----------------------------------------------------------------
+         * We get references to all the HTML elements we need to interact with.
+         * Storing them in constants makes the code cleaner and more performant.
+         */
+        const headContainer = document.getElementById('head-container');
+        const bodyContainer = document.getElementById('body-container');
+        const legsContainer = document.getElementById('legs-container');
+        const creatureStage = document.getElementById('creature-stage');
+
+        const nextHeadBtn = document.getElementById('next-head-btn');
+        const nextBodyBtn = document.getElementById('next-body-btn');
+        const nextLegsBtn = document.getElementById('next-legs-btn');
+        const animateBtn = document.getElementById('animate-btn');
+
+
+        /**
+         * -----------------------------------------------------------------
+         * STATE MANAGEMENT
+         * -----------------------------------------------------------------
+         * We need to keep track of the currently selected part for each category.
+         * These variables hold the index of the current head, body, and legs.
+         */
+        let currentHeadIndex = 0;
+        let currentBodyIndex = 0;
+        let currentLegsIndex = 0;
+        let isDancing = false; // To track the animation state
+
+        /**
+         * -----------------------------------------------------------------
+         * FUNCTIONS
+         * -----------------------------------------------------------------
+         * These functions define the application's behavior.
+         */
+
+        /**
+         * @name updateCreaturePart
+         * @description Updates the innerHTML of a container with a new SVG.
+         * @param {HTMLElement} container - The container element to update.
+         * @param {string[]} partArray - The array of SVG strings.
+         * @param {number} index - The index of the SVG to display.
+         */
+        function updateCreaturePart(container, partArray, index) {
+            if (container && partArray[index]) {
+                container.innerHTML = partArray[index];
+            } else {
+                console.error("Invalid container or index for creature part.", { container, index });
+            }
+        }
+        
+        /**
+         * @name displayInitialCreature
+         * @description Displays the creature with the default parts when the page loads.
+         */
+        function displayInitialCreature() {
+            updateCreaturePart(headContainer, heads, currentHeadIndex);
+            updateCreaturePart(bodyContainer, bodies, currentBodyIndex);
+            updateCreaturePart(legsContainer, legs, currentLegsIndex);
+        }
+
+        /**
+         * @name cyclePart
+         * @description A generic function to cycle through any part array.
+         * @param {number} currentIndex - The current index of the part.
+         * @param {Array} partArray - The array of parts to cycle through.
+         * @returns {number} The new index after cycling.
+         */
+        function cyclePart(currentIndex, partArray) {
+             // Increment the index, and loop back to 0 if it exceeds the array length
+            return (currentIndex + 1) % partArray.length;
+        }
+
+        /**
+         * @name handleNextHead
+         * @description Event handler for the "Next Head" button.
+         */
+        function handleNextHead() {
+            currentHeadIndex = cyclePart(currentHeadIndex, heads);
+            updateCreaturePart(headContainer, heads, currentHeadIndex);
+        }
+
+        /**
+         * @name handleNextBody
+         * @description Event handler for the "Next Body" button.
+         */
+        function handleNextBody() {
+            currentBodyIndex = cyclePart(currentBodyIndex, bodies);
+            updateCreaturePart(bodyContainer, bodies, currentBodyIndex);
+        }
+
+        /**
+         * @name handleNextLegs
+         * @description Event handler for the "Next Legs" button.
+         */
+        function handleNextLegs() {
+            currentLegsIndex = cyclePart(currentLegsIndex, legs);
+            updateCreaturePart(legsContainer, legs, currentLegsIndex);
+        }
+
+        /**
+         * @name toggleDanceAnimation
+         * @description Toggles the dance animation on the creature.
+         */
+        function toggleDanceAnimation() {
+            isDancing = !isDancing; // Flip the boolean state
+            if (isDancing) {
+                creatureStage.classList.add('dancing');
+                animateBtn.textContent = "Stop Dancing!";
+            } else {
+                creatureStage.classList.remove('dancing');
+                animateBtn.textContent = "Make it Dance!";
+            }
+        }
+
+        /**
+         * -----------------------------------------------------------------
+         * EVENT LISTENERS
+         * -----------------------------------------------------------------
+         * This is where we connect our functions to user actions (clicks).
+         * We add a 'click' event listener to each button.
+         */
+
+        if (nextHeadBtn) {
+            nextHeadBtn.addEventListener('click', handleNextHead);
+        }
+        if (nextBodyBtn) {
+            nextBodyBtn.addEventListener('click', handleNextBody);
+        }
+        if (nextLegsBtn) {
+            nextLegsBtn.addEventListener('click', handleNextLegs);
+        }
+        if (animateBtn) {
+            animateBtn.addEventListener('click', toggleDanceAnimation);
+        }
+
+        /**
+         * -----------------------------------------------------------------
+         * INITIALIZATION
+         * -----------------------------------------------------------------
+         * This code runs once when the script is first loaded.
+         * We call displayInitialCreature() to make sure the first creature is visible.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            displayInitialCreature();
+            console.log("Magical Creature Playground is ready!");
+        });
+
+    </script>
+</body>
+</html>
